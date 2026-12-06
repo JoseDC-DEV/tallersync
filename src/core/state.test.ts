@@ -1,8 +1,8 @@
 // src/core/state.test.ts
 import test from 'node:test';
 import assert from 'node:assert';
-import { createInitialState, applyCommand } from './state';
-import type { Bay, Command } from './types';
+import { createInitialState, applyCommand } from './state.js';
+import type { Bay, Command } from './types.js';
 
 /**
  * Configuración base para las pruebas.
@@ -29,6 +29,7 @@ test('Debe registrar un vehículo correctamente en el sistema', () => {
       plate: 'abc-123', // Placa en minúsculas a propósito
       brand: 'Toyota',
       model: 'Corolla',
+      vehicleType: 'sedan',
       year: 2020,
       mileage: 50000,
       color: 'Blanco',
@@ -47,7 +48,7 @@ test('Debe registrar un vehículo correctamente en el sistema', () => {
   assert.strictEqual(result.ok, true);
   if (result.ok) {
     // Verificamos la regla de normalización (la placa debe ser mayúscula)
-    assert.strictEqual(result.value.cards['auto-1'].plate, 'ABC-123');
+    assert.strictEqual(result.value.cards['auto-1']!.plate, 'ABC-123');
     // Verificamos que la versión del estado incrementó
     assert.strictEqual(result.value.version, 1);
     // Verificamos que el historial se haya creado
@@ -67,7 +68,7 @@ test('REGLA DE NEGOCIO: Agregar servicio de llantas debe incluir alineación y b
     type: 'CREATE_CARD',
     payload: { 
       id: 'auto-2', plate: 'XYZ-789', brand: 'Honda', model: 'Civic', 
-      year: 2018, mileage: 80000, color: 'Rojo', clientName: 'Ana', 
+      vehicleType: 'suv', year: 2018, mileage: 80000, color: 'Rojo', clientName: 'Ana', 
       clientPhone: '123', reportedIssue: 'Ninguna', initialBayId: 'llantas', timestamp: 2000 
     }
   };
@@ -84,7 +85,7 @@ test('REGLA DE NEGOCIO: Agregar servicio de llantas debe incluir alineación y b
     assert.strictEqual(result.ok, true);
     
     if (result.ok) {
-      const services = result.value.cards['auto-2'].services;
+      const services = result.value.cards['auto-2']!.services;
       // Verificamos que la regla de negocio se haya ejecutado
       assert.strictEqual(services.includes('llantas'), true, 'Debe tener llantas');
       assert.strictEqual(services.includes('alineacion'), true, 'Debe incluir alineación gratis');

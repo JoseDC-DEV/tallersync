@@ -1,5 +1,5 @@
 // src/core/state.ts
-import type { RoomState, Command, VehicleCard, Bay } from './types';
+import type { RoomState, Command, VehicleCard, Bay } from './types.js';
 
 /**
  * Crea el estado inicial de una nueva sala de taller.
@@ -60,6 +60,7 @@ export function applyCommand(
         plate: p.plate.toUpperCase(), // Normalizamos la placa a mayúsculas
         brand: p.brand,
         model: p.model,
+        vehicleType: p.vehicleType,
         year: p.year,
         mileage: p.mileage,
         color: p.color,

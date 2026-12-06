@@ -7,27 +7,31 @@ export interface Bay {
 
 export type ServiceType = 'mantenimiento' | 'frenos' | 'suspension' | 'llantas' | 'alineacion' | 'balanceo' | 'electronica';
 
-// 1. La tarjeta ahora es una Orden de Trabajo completa
+// 1. NUEVO: Definimos los tipos de vehículo
+export type VehicleType = 'sedan' | 'suv' | 'pickup';
+
+// 2. La tarjeta es una Orden de Trabajo completa
 export interface VehicleCard {
   id: string;           
   plate: string;        
-  brand: string;        // Marca (Toyota, Chevrolet...)
+  brand: string;        
   model: string;        
-  year: number;         // Año del auto
-  mileage: number;      // Kilometraje
+  vehicleType: VehicleType; // <--- Agregado correctamente aquí
+  year: number;         
+  mileage: number;      
   color: string;
   
-  clientName: string;   // Nombre del dueño
-  clientPhone: string;  // Teléfono para avisar
+  clientName: string;   
+  clientPhone: string;  
   
-  reportedIssue: string; // Falla reportada por el cliente
-  assignedMechanic: string; // Mecánico a cargo
+  reportedIssue: string; 
+  assignedMechanic: string; 
   
   bayId: string;        
   services: ServiceType[]; 
   status: 'normal' | 'esperando_repuesto_local' | 'esperando_repuesto_externo'; 
   
-  createdAt: number;    // Cuándo ingresó
+  createdAt: number;    
   updatedAt: number;    
   version: number;      
 }
@@ -40,13 +44,14 @@ export interface RoomState {
   history: DomainEvent[];             
 }
 
-// 2. Actualizamos los comandos para que al crear un carro pida esta info
+// 3. Los comandos (Aquí estaba el error de sintaxis)
 export type Command = 
   | { type: 'CREATE_CARD'; payload: { 
       id: string; 
       plate: string; 
       brand: string;
       model: string; 
+      vehicleType: VehicleType; // <--- Agregado correctamente aquí
       year: number;
       mileage: number;
       color: string;
