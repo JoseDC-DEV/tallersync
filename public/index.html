@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TallerSync PRO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. LANDING PAGE -->
+  <div id="view-landing" class="view active">
+    <div class="hero">
+      <h1>TallerSync<span>PRO</span></h1>
+      <p>Gestión inteligente y transparente para tu vehículo.</p>
+      <div class="hero-buttons">
+        <button onclick="switchView('view-client-reserve')" class="btn-primary">Agendar Cita</button>
+        <button onclick="switchView('view-client-track')" class="btn-secondary">Consultar mi Vehículo</button>
+      </div>
+      <button onclick="openLogin()" class="btn-staff">Acceso Personal Taller</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE LOGIN -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Acceso al Sistema</h2>
+      <input type="text" id="login-user" placeholder="Usuario">
+      <input type="password" id="login-pass" placeholder="Contraseña">
+      <select id="login-role">
+        <option value="receptionist">Recepcionista</option>
+        <option value="mechanic">Mecánico</option>
+        <option value="admin">Administrador</option>
+      </select>
+      <button onclick="login()" class="btn-primary">Ingresar</button>
+      <button onclick="closeLogin()" class="btn-text">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- 2. VISTA CLIENTE: RESERVAR -->
+  <div id="view-client-reserve" class="view">
+    <header>
+      <h2>Agendar Cita</h2>
+      <button onclick="switchView('view-landing')" class="btn-logout">Volver al Inicio</button>
+    </header>
+    <div class="content">
+      <div class="card-form">
+        <h3>1. Selecciona Fecha</h3>
+        <input type="date" id="c-date" onchange="checkAvailability()">
+        
+        <div id="availability-message" style="margin: 1rem 0; padding: 1rem; border-radius: 8px; text-align: center; font-weight: bold;"></div>
+
+        <h3>2. Tus Datos y Vehículo</h3>
+        <input type="text" id="c-name" placeholder="Tu Nombre" required>
+        <input type="text" id="c-phone" placeholder="Tu Teléfono" required>
+        <input type="text" id="c-plate" placeholder="Placa del Vehículo" required>
+        <input type="text" id="c-model" placeholder="Marca y Modelo" required>
+        
+        <h3>3. Servicio Solicitado</h3>
+        <select id="c-service"></select>
+
+        <button id="btn-submit-reserve" onclick="submitAppointment()" class="btn-primary" style="margin-top: 1rem;" disabled>Confirmar y Pagar $5</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.1 VISTA CLIENTE: SEGUIMIENTO -->
+  <div id="view-client-track" class="view">
+    <header>
+      <h2>Estado de mi Vehículo</h2>
+      <button onclick="switchView('view-landing')" class="btn-logout">Volver al Inicio</button>
+    </header>
+    <div class="content">
+      <div class="card-form" style="max-width: 400px;">
+        <h3>Ingresa tu Ticket</h3>
+        <input type="text" id="track-ticket" placeholder="Ej: 150">
+        <button onclick="trackVehicle()" class="btn-primary">Buscar Vehículo</button>
+      </div>
+      <div id="track-result" class="hidden" style="margin-top: 2rem;"></div>
+    </div>
+  </div>
+
+  <!-- 3. VISTA RECEPCIONISTA -->
+  <div id="view-receptionist" class="view">
+    <header>
+      <h2>Recepción y Control</h2>
+      <button onclick="logout()" class="btn-logout">Cerrar Sesión</button>
+    </header>
+    <div class="content board">
+      <div class="column">
+        <h3>Citas de Hoy (Check-In)</h3>
+        <div id="recep-appointments" class="cards-container"></div>
+      </div>
+      <div class="column">
+        <h3>Repuestos Pendientes</h3>
+        <div id="recep-parts" class="cards-container"></div>
+      </div>
+      <div class="column">
+        <h3>Estado Elevadores</h3>
+        <div id="recep-elevators" class="cards-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. VISTA MECÁNICO -->
+  <div id="view-mechanic" class="view">
+    <header>
+      <h2>Taller - Área de Trabajo</h2>
+      <button onclick="logout()" class="btn-logout">Cerrar Sesión</button>
+    </header>
+    <div class="content board" id="mechanic-board"></div>
+  </div>
+
+  <!-- 5. VISTA ADMINISTRADOR -->
+  <div id="view-admin" class="view">
+    <header>
+      <h2>Panel de Administración</h2>
+      <button onclick="logout()" class="btn-logout">Cerrar Sesión</button>
+    </header>
+    <div class="content">
+      <div id="admin-controls" style="margin-bottom: 2rem;"></div>
+      
+      <div class="metrics">
+        <!-- AQUI EL TITULO CAMBIA -->
+        <div class="metric-card"><h4>Ingresos Recaudados</h4><p id="admin-income">$0</p></div>
+        <div class="metric-card"><h4>Autos en Taller</h4><p id="admin-cars">0</p></div>
+        <div class="metric-card"><h4>Cancelaciones</h4><p id="admin-cancel">0</p></div>
+      </div>
+
+      <div class="board">
+        <div class="column">
+          <h3>Monitoreo en Vivo (Tablero)</h3>
+          <div id="admin-live-board" class="cards-container"></div>
+        </div>
+        <div class="column">
+          <h3>Facturas Emitidas</h3>
+          <div id="admin-history" class="cards-container"></div>
+        </div>
+        <div class="column">
+          <h3>Servicios Habilitados</h3>
+          <div id="admin-services" class="cards-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE FACTURA (Admin) -->
+  <div id="invoice-modal" class="modal hidden">
+    <div class="modal-content" style="text-align: left;">
+      <h2 style="text-align: center; margin-bottom: 1rem;">Factura del Vehículo</h2>
+      <div id="invoice-content"></div>
+      <button onclick="document.getElementById('invoice-modal').classList.add('hidden')" class="btn-primary" style="margin-top: 1rem;">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

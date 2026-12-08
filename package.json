@@ -5,7 +5,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "tsx --test src/core/*.test.ts"
+    "test": "tsx --test src/core/*.test.ts",
+    "dev": "tsx watch src/server/index.ts"
   },
   "keywords": [],
   "author": "",
